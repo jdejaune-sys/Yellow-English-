@@ -17,6 +17,6 @@ rm "$out/classes/fr/jdejaune/yellowenglish/Tests.class"
 ks="${KEYSTORE:-build/test.jks}"
 export KS_PASS="${KS_PASS:-android}"
 if [[ ! -f "$ks" ]]; then keytool -genkeypair -keystore "$ks" -storepass:env KS_PASS -keypass:env KS_PASS -alias yellow -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Yellow English Test"; fi
-apk=build/Yellow-English-v0.3.0.apk
+apk=build/Yellow-English-v0.4.0.apk
 "$bt/apksigner" sign --ks "$ks" --ks-pass env:KS_PASS --out "$apk" "$out/aligned.apk"
 "$bt/apksigner" verify --verbose "$apk"

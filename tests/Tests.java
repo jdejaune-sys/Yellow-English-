@@ -20,6 +20,13 @@ public class Tests{
         timer.set(3000,1200);check(timer.read(2200)==4000);
         timer.toggle(2200);check(timer.read(3300)==4000);
         timer.set(-500,3300);check(timer.read(4000)==0);
-        System.out.println("16 checks passed");
+        for(int code:new int[]{126,127,85,89,90}){
+            StringBuilder events=new StringBuilder();
+            MediaKeys.press(code,(action,key)->events.append(action).append("/").append(key).append(" "));
+            check(events.toString().equals("0/"+code+" 1/"+code+" "));
+        }
+        try{MediaKeys.press(87,(action,key)->{throw new AssertionError();});throw new AssertionError();}
+        catch(IllegalArgumentException expected){}
+        System.out.println("22 checks passed");
     }
 }

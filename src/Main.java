@@ -33,6 +33,13 @@ public class Main extends Activity {
         }
     };
     void manual(LinearLayout p){
+        LinearLayout remote=card(p,"Télécommande Android");
+        gold(btn(remote,"Bulle YE  +  "+names[id],()->bubble(true)));
+        label(remote,"Lance une vidéo puis touche YE. Lecture, Pause, Recul et Avance ciblent le lecteur choisi par Android. Si un autre lecteur tourne, il peut recevoir la commande.",14,MUTED);
+        LinearLayout tools=row(remote);
+        btn(tools,"Tester la bulle",()->bubble(false));
+        btn(tools,"Fermer la bulle",()->stopService(new Intent(this,Bubble.class)));
+        label(remote,"Autorise Yellow English à apparaître par-dessus les autres applis. Touche YE pour déplier, fais glisser pour déplacer. Certains lecteurs peuvent masquer la bulle.",14,MUTED);
         Timeline timer=timers[id];
         LinearLayout c=card(p,"Repère manuel   •   "+names[id]);
         LinearLayout first=row(c);
@@ -67,12 +74,7 @@ public class Main extends Activity {
         }
         btn(show,"Masquer",()->answer.setText(""));
         answer=label(c,"",17,WHITE);
-        gold(btn(c,"Bulle YE  +  "+names[id],()->bubble(true)));
-        LinearLayout tools=row(c);
-        btn(tools,"Tester la bulle",()->bubble(false));
-        btn(tools,"Fermer la bulle",()->stopService(new Intent(this,Bubble.class)));
-        label(c,"Autorise Yellow English à apparaître par-dessus les autres applis. Touche YE pour déplier, fais glisser pour déplacer. Certains lecteurs peuvent masquer la bulle.",14,MUTED);
-        label(c,"Importe les textes ci-dessous. Saisis le temps écoulé dans l’épisode puis touche Caler. Le chrono est indépendant du lecteur. Après une pause ou une publicité, recale-le. Ces boutons ne pilotent pas la vidéo.",14,MUTED);
+        label(c,"Importe les textes ci-dessous. Saisis le temps écoulé dans l’épisode puis touche Caler. Le chrono est indépendant du lecteur. Après une pause ou une publicité, recale-le. Seules les touches multimédias dans la bulle envoient des commandes au lecteur.",14,MUTED);
         pulseNow();
     }
     int pending=-1;
@@ -142,7 +144,7 @@ public class Main extends Activity {
         if(video!=null){video.stopPlayback();video=null;player=null;}
         root.removeAllViews();scroll=new ScrollView(this);root.addView(scroll);
         LinearLayout p=column(scroll);pad(p,15);
-        label(p,"Y E    /    LAB     0.3",12,GOLD);
+        label(p,"Y E    /    LAB     0.4",12,GOLD);
         label(p,"Yellow English",31,WHITE).setTypeface(null,1);
         label(p,"Écoute en VO. Affiche le texte quand tu en as besoin.",15,MUTED);
         LinearLayout a=row(p);

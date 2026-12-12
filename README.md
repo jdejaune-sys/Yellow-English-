@@ -1,6 +1,12 @@
-# Yellow English 0.3
+# Yellow English 0.4
 
 Android 10+. Le panneau flottant est facultatif. Il utilise un service de premier plan démarré manuellement et le droit d’affichage par-dessus les autres applications. Aucun accès aux notifications des autres applications, à leur audio ou à leur image.
+
+## Piloter le lecteur
+
+Lancer une vidéo, ouvrir YE et toucher Pause puis Lecture. Si les touches séparées restent sans effet, essayer ▶ / Ⅱ. Les touches Recul et Avance sont des commandes multimédias, sans durée imposée. Android choisit la session multimédia destinataire. Mettre les autres lecteurs en pause avant le test. Le message d’envoi ne confirme pas l’exécution dans le lecteur.
+
+Chrono ouvre les réglages manuels des textes. Lecteur revient aux touches multimédias. La position et le texte du service de streaming restent inaccessibles. Une avance ou une pause dans le lecteur nécessite donc un recalage du chrono.
 
 ## Tester la superposition
 
