@@ -1,19 +1,14 @@
-# Yellow-English-
+# Yellow English 0.2
 
-Prototype Android 0.1 pour travailler la compréhension orale sur smartphone. Android 10 ou plus récent. L'application fonctionne sans accès à Internet. Chaque service de streaming reste dans son propre lecteur.
+Application Android 10+ sans autorisation déclarée. La version 0.2 retire le service d’accès aux notifications et la superposition de la version 0.1. Elle ne pilote aucune autre application et ne capture aucun flux.
 
-## Essayer sur téléphone
+## Netflix, Prime Video et YouTube
 
-1. Choisir Netflix, Prime Video ou YouTube. Autoriser les notifications dans le menu spécial d’accès aux notifications et l’affichage par-dessus les autres applis. L’accès aux notifications est large. Le service utilise uniquement la liste des sessions multimédias, sans traiter le texte des notifications. Les deux autorisations se révoquent dans les paramètres Android.
-2. Appuyer sur « Activer la bulle », démarrer une vidéo en VO et attendre une vingtaine de secondes. Toucher YE pour déplier, faire glisser YE pour déplacer et toucher × pour fermer.
-3. Essayer la pause, le retour de cinq secondes, puis × 3. Vérifier à l’oreille le retour et la vitesse. Revenir dans Yellow English et copier le bilan. Indiquer séparément si la bulle était visible et si le lecteur a réellement exécuté les commandes.
-4. Si le lecteur refuse les commandes ou cache la bulle, tester le mode Local avec une vidéo MP4 compatible. Ce mode ne demande aucun accès spécial.
+Choisir le service et importer les sous-titres anglais, éventuellement français, de la même version de l’épisode (SRT ou VTT simple UTF-8, 2 Mo maximum). Ouvrir le lecteur officiel pour regarder la vidéo. Revenir ici, saisir le temps écoulé en mm:ss ou h:mm:ss et toucher Caler, puis Voir anglais ou Voir français. Utiliser le chrono facultatif en écran partagé si le lecteur le permet. Il avance à vitesse normale, indépendamment de la lecture. Le recaler après toute pause ou publicité.
 
-## Sous-titres
+## Vidéos locales
 
-Importer les textes anglais et éventuellement français de la même version de l’épisode avant de lancer la lecture. Formats SRT et WebVTT simples en UTF-8, 2 Mo maximum par fichier. Les repères anglais délimitent les boucles. Hors réplique, le lecteur utilise les cinq dernières secondes. Les boutons EN et FR révèlent le texte pendant quelques secondes. Les boutons de décalage déplacent les deux pistes de 500 ms. Un décalage positif retarde le texte. Une boucle terminée laisse la vidéo continuer. Stop annule les répétitions suivantes.
-
-Les pistes restent en mémoire par lecteur jusqu’au remplacement, à la suppression ou à l’arrêt du processus. Les changer à chaque épisode. Aucune extraction automatique de dialogues, traduction automatique ou capture de flux. Les commandes et la position dépendent des sessions Android publiées par les autres applications. La compatibilité avec chacune doit être vérifiée sur appareil.
+Dans Local, importer éventuellement les sous-titres, puis choisir une vidéo compatible. Les repères anglais délimitent les boucles. Hors réplique, les cinq dernières secondes sont rejouées. Utiliser les boutons EN et FR pour révéler les textes, et YE pour réduire le panneau. Les fichiers de sous-titres sont temporaires. Les remplacer à chaque changement d’épisode.
 
 ## Compiler
 

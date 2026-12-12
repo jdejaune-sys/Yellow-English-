@@ -12,6 +12,14 @@ public class Tests{
         check(Track.position(2000,1000,.75f)==2750);
         check(Track.position(-1,500,1)==-1);
         try{new Track("bad");throw new AssertionError();}catch(IllegalArgumentException ok){}
-        System.out.println("9 checks passed");
+        check(Timeline.parse("12:45")==765000);
+        check(Timeline.parse("1:02:30")==3750000);
+        try{Timeline.parse("00:61");throw new AssertionError();}catch(IllegalArgumentException ok){}
+        Timeline timer=new Timeline();
+        timer.toggle(100);check(timer.read(1100)==1000);
+        timer.set(3000,1200);check(timer.read(2200)==4000);
+        timer.toggle(2200);check(timer.read(3300)==4000);
+        timer.set(-500,3300);check(timer.read(4000)==0);
+        System.out.println("16 checks passed");
     }
 }

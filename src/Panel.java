@@ -1,19 +1,14 @@
 package fr.jdejaune.yellowenglish;
-import android.media.session.MediaController;
 import android.content.*;
 import android.widget.*;
-import android.view.*;
-import android.media.session.*;
 import android.os.*;
-import static android.media.session.PlaybackState.*;
 import static fr.jdejaune.yellowenglish.Main.*;
 
 class Panel extends LinearLayout {
     int id,remaining;
-    long pos=-1,from,to,deadline,refresh;
+    long pos=-1,from,to,deadline;
     boolean playing,waiting,slow;
     VideoView video;
-    MediaController control;
     TextView handle,status,line,play,speed,repeat;
     LinearLayout body;
     String note="";
@@ -59,33 +54,23 @@ class Panel extends LinearLayout {
         line.removeCallbacks(hide);line.postDelayed(hide,5500);
     }
     Runnable hide=()->line.setVisibility(GONE);
-    boolean can(long action){
-        if(video!=null)return true;
-        PlaybackState s=control==null?null:control.getPlaybackState();
-        return s!=null&&(s.getActions()&action)!=0;
-    }
     void toggle(){
         try{
             if(video!=null){if(playing)video.pause();else video.start();}
-            else if(can((playing?ACTION_PAUSE:ACTION_PLAY)|ACTION_PLAY_PAUSE)){
-                if(playing)control.getTransportControls().pause();else control.getTransportControls().play();
-            }else message("Lecture ou pause indisponible");
         }catch(Exception e){message("Commande refusée");}
     }
     void rate(){
         try{
             float target=slow?1f:.75f;
             if(video!=null&&player!=null){player.setPlaybackParams(player.getPlaybackParams().setSpeed(target));if(!playing)video.pause();}
-            else if(Build.VERSION.SDK_INT>=29&&can(ACTION_SET_PLAYBACK_SPEED))control.getTransportControls().setPlaybackSpeed(target);
             else {message("Vitesse à régler dans le lecteur");return;}
             message("Vitesse demandée  "+target+"×");
         }catch(Exception e){message("Vitesse refusée");}
     }
     boolean seek(long ms){
         try{
-            if(pos>=0&&can(ACTION_SEEK_TO)){
+            if(pos>=0&&player!=null){
                 if(video!=null&&player!=null)player.seekTo(Math.max(0,ms),android.media.MediaPlayer.SEEK_CLOSEST);
-                else control.getTransportControls().seekTo(Math.max(0,ms));
                 return true;
             }
         }catch(Exception ignored){}
@@ -112,7 +97,7 @@ class Panel extends LinearLayout {
     protected void onDetachedFromWindow(){removeCallbacks(tick);line.removeCallbacks(hide);cancel("");super.onDetachedFromWindow();}
     Runnable tick=new Runnable(){
         public void run(){
-            try{update();}catch(Exception e){control=null;pos=-1;cancel("");status.setText("Lecteur en attente");}
+            try{update();}catch(Exception e){pos=-1;cancel("");status.setText("Lecteur en attente");}
             postDelayed(this,remaining>0?75:350);
         }
     };
@@ -122,12 +107,6 @@ class Panel extends LinearLayout {
         if(video!=null){
             pos=video.getCurrentPosition();playing=video.isPlaying();
             if(player!=null)speedNow=player.getPlaybackParams().getSpeed();
-        }else{
-            if(now>=refresh){control=((Bridge)getContext()).find(id);refresh=now+1200;}
-            PlaybackState s=control==null?null:control.getPlaybackState();
-            playing=s!=null&&s.getState()==STATE_PLAYING;
-            if(s!=null)speedNow=s.getPlaybackSpeed();
-            pos=s==null?-1:Track.position(s.getPosition(),playing&&s.getLastPositionUpdateTime()>0?Math.max(0,now-s.getLastPositionUpdateTime()):0,speedNow);
         }
         slow=speedNow>0&&speedNow<.99f;
         play.setText(playing?"Ⅱ":"▶");speed.setText(slow?"1×":"0,75×");
@@ -141,7 +120,7 @@ class Panel extends LinearLayout {
             }
         }
         repeat.setText(remaining>0?"■ "+remaining:"Stop");
-        String diag=pos<0?"En attente de position":clock(pos)+"   •   retour "+(can(ACTION_SEEK_TO)?"oui":"non")+"   •   "+speedNow+"×";
+        String diag=pos<0?"En attente de position":clock(pos)+"   •   retour "+"local"+"   •   "+speedNow+"×";
         status.setText(now<until?note:diag);
     }
 }

@@ -1,13 +1,13 @@
 package fr.jdejaune.yellowenglish;
-import android.media.session.MediaController;
+
 import android.app.*;
 import android.content.*;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
-import android.media.session.*;
+
 import android.net.Uri;
 import android.os.*;
-import android.provider.Settings;
+
 import android.view.*;
 import android.widget.*;
 import java.util.*;
@@ -20,7 +20,62 @@ public class Main extends Activity {
     static MediaPlayer player;
     int id,requestId;
     VideoView video;
-    TextView diagnosis;
+    String[] apps={"com.netflix.mediaclient","com.amazon.avod.thirdpartyclient","com.google.android.youtube"};
+    String[] names={"Netflix","Prime Video","YouTube"};
+    Timeline[] timers={new Timeline(),new Timeline(),new Timeline()};
+    TextView counter,answer;
+    Runnable pulse=new Runnable(){
+        public void run(){
+            if(counter!=null&&id<3){
+                counter.setText(clock(timers[id].read(SystemClock.elapsedRealtime())));
+                handler.postDelayed(this,250);
+            }
+        }
+    };
+    void manual(LinearLayout p){
+        Timeline timer=timers[id];
+        LinearLayout c=card(p,"Repère manuel   •   "+names[id]);
+        LinearLayout first=row(c);
+        counter=label(first,"00:00",24,GOLD);
+        counter.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        TextView start=btn(first,timer.running?"Pause chrono":"Démarrer chrono",()->{});
+        start.setOnClickListener(v->{
+            timer.toggle(SystemClock.elapsedRealtime());
+            start.setText(timer.running?"Pause chrono":"Démarrer chrono");
+        });
+        LinearLayout pos=row(c);
+        EditText field=new EditText(this);
+        field.setHint("mm:ss");field.setSingleLine(true);field.setTextSize(17);
+        field.setInputType(android.text.InputType.TYPE_CLASS_DATETIME | android.text.InputType.TYPE_DATETIME_VARIATION_TIME);
+        pos.addView(field,new LinearLayout.LayoutParams(0,-2,1));
+        btn(pos,"Caler",()->{
+            try{timer.set(Timeline.parse(field.getText().toString()),SystemClock.elapsedRealtime());field.setText("");answer.setText("");pulseNow();}
+            catch(Exception e){toast("Exemple  12:45 ou 1:02:30");}
+        });
+        for(int shift:new int[]{-5,5})btn(pos,shift<0?"−5 s":"+5 s",()->{
+            long n=SystemClock.elapsedRealtime();timer.set(timer.read(n)+1000*shift,n);answer.setText("");pulseNow();
+        });
+        LinearLayout show=row(c);
+        for(int j=0;j<2;j++){
+            int k=j;
+            btn(show,j==0?"Voir anglais":"Voir français",()->{
+                Track t=tracks[id][k];
+                if(t==null){toast("Importe le fichier correspondant ci-dessous.");return;}
+                Track.Cue cue=t.at(timer.read(SystemClock.elapsedRealtime()),3000);
+                answer.setText(cue==null?"Aucune réplique à cet instant":cue.text);
+            });
+        }
+        btn(show,"Masquer",()->answer.setText(""));
+        answer=label(c,"",17,WHITE);
+        gold(btn(c,"Ouvrir "+names[id],()->{
+            Intent i=getPackageManager().getLaunchIntentForPackage(apps[id]);
+            if(i==null){toast("Ouvre "+names[id]+" manuellement");return;}
+            try{startActivity(i);}catch(Exception e){toast("Application indisponible");}
+        }));
+        label(c,"Importe les textes ci-dessous. Saisis le temps écoulé dans l’épisode puis touche Caler. Le chrono est indépendant du lecteur. Après une pause ou une publicité, recale-le. Ces boutons ne pilotent pas la vidéo.",14,MUTED);
+        pulseNow();
+    }
+    void pulseNow(){handler.removeCallbacks(pulse);pulse.run();}
     FrameLayout root;
     ScrollView scroll;
     int savedY;
@@ -68,77 +123,38 @@ public class Main extends Activity {
         if(video!=null){video.stopPlayback();video=null;player=null;}
         root.removeAllViews();scroll=new ScrollView(this);root.addView(scroll);
         LinearLayout p=column(scroll);pad(p,15);
-        label(p,"Y E    /    LAB     0.1",12,GOLD);
+        label(p,"Y E    /    LAB     0.2",12,GOLD);
         label(p,"Yellow English",31,WHITE).setTypeface(null,1);
         label(p,"Écoute en VO. Affiche le texte quand tu en as besoin.",15,MUTED);
         LinearLayout a=row(p);
         for(int i=0;i<4;i++){
             int n=i;
-            TextView t=btn(a,i==3?"Local":Bridge.names[i],()->{
-                if(Bridge.live!=null)Bridge.live.close();
+            TextView t=btn(a,i==3?"Local":names[i],()->{
+
                 id=n;getPreferences(0).edit().putInt("id",n).apply();savedY=0;home();
             });
             t.setTextSize(13);((LinearLayout.LayoutParams)t.getLayoutParams()).width=0;
             if(id==i)gold(t);
         }
-        diagnosis=null;
-        if(id!=3){
-            LinearLayout c=card(p,"01   Connexion Android");
-            label(c,"L’accès aux notifications permet de repérer le lecteur actif. Android accorde un accès large. Yellow English ne lit pas le contenu des messages et n’a pas accès à Internet.",14,MUTED);
-            btn(c,"Accès aux notifications",()->settings(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
-            btn(c,"Affichage par-dessus les applis",()->settings(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));
-            LinearLayout d=card(p,"02   "+Bridge.names[id]);
-            diagnosis=label(d,"",14,GOLD);
-            label(d,"Démarre la bulle, puis lance un épisode en anglais. Touche YE pour déplier les commandes ou déplace la bulle en faisant glisser YE.",14,MUTED);
-            gold(btn(d,"Activer la bulle et ouvrir "+Bridge.names[id],this::launch));
-            LinearLayout ops=row(d);
-            btn(ops,"Fermer la bulle",()->{if(Bridge.live!=null)Bridge.live.close();});
-            btn(ops,"Copier le bilan",()->{
-                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Yellow English",Bridge.names[id]+" • "+diagnosis.getText()));
-                toast("Bilan copié sans titre ni contenu de notification.");
-            });
-            label(d,"Le lecteur peut masquer la bulle ou refuser les commandes annoncées. YouTube utilise ici son application externe.",13,MUTED);
-        }
-        LinearLayout e=card(p,id==3?"01   Textes facultatifs":"03   Textes facultatifs");
-        label(e,"SRT ou VTT en UTF-8 pour cet épisode. Le fichier anglais définit les répliques. Sans repère, la boucle reprend les 5 dernières secondes.",14,MUTED);
+        counter=null;
+        if(id!=3)manual(p);
+        LinearLayout e=card(p,id==3?"01   Textes facultatifs":"Sous-titres de l’épisode");
+        label(e,id==3?"SRT ou VTT en UTF-8. Sans repère anglais, la boucle reprend les 5 dernières secondes.":"Importe un fichier SRT ou VTT UTF-8 par langue. Le français est facultatif.",14,MUTED);
         for(int j=0;j<2;j++){
             int k=j;Track tr=tracks[id][j];
             btn(e,(j==0?"Anglais":"Français")+(tr==null?"   +   Importer":"   •   "+tr.cues.size()+" lignes   /   Remplacer"),()->pick(k+1));
         }
-        btn(e,"Effacer les textes et le décalage",()->{tracks[id]=new Track[2];offset[id]=0;home();});
+        btn(e,"Effacer les textes et le décalage",()->{tracks[id]=new Track[2];offset[id]=0;if(id<3)timers[id]=new Timeline();home();});
         label(e,"Les textes restent en mémoire jusqu’à leur suppression ou l’arrêt du processus. Remplace-les quand tu changes d’épisode.",13,MUTED);
         if(id==3){
             LinearLayout d=card(p,"02   Vidéo sur le téléphone");
             gold(btn(d,"Choisir une vidéo",()->pick(3)));
             label(d,"Aucune autorisation spéciale requise. Touche YE pour réduire les commandes et × pour revenir.",14,MUTED);
         }
-        scroll.post(()->scroll.scrollTo(0,savedY));update();
+        scroll.post(()->scroll.scrollTo(0,savedY));
     }
-    void settings(Intent i){try{startActivity(i);}catch(Exception e){toast("Ouvre les accès spéciaux dans les réglages Android.");}}
-    void launch(){
-        if(Bridge.live==null){toast("Active l’accès aux notifications puis reviens ici.");return;}
-        if(!Bridge.live.show(id)){toast("Vérifie l’autorisation d’affichage par-dessus les applis.");return;}
-        Intent i=getPackageManager().getLaunchIntentForPackage(Bridge.ids[id]);
-        if(i==null)toast("Ouvre manuellement "+Bridge.names[id]);else settings(i);
-    }
-    void update(){
-        if(diagnosis==null)return;
-        Bridge b=Bridge.live;
-        String s="Notifications "+(b==null?"à activer":"OK")+"   •   Superposition "+(Settings.canDrawOverlays(this)?"OK":"à activer");
-        MediaController m=b==null?null:b.find(id);
-        PlaybackState st=m==null?null:m.getPlaybackState();
-        if(st==null)s+="\nEn attente du lecteur";
-        else{
-            s+="\nPosition "+(st.getPosition()<0?"inconnue":clock(st.getPosition()))+"   •   "+st.getPlaybackSpeed()+"×\nCommandes annoncées";
-            long[] flags={PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PLAY_PAUSE,PlaybackState.ACTION_PAUSE|PlaybackState.ACTION_PLAY_PAUSE,PlaybackState.ACTION_SEEK_TO,PlaybackState.ACTION_SET_PLAYBACK_SPEED};
-            String[] names={"Lecture","Pause","Retour précis","Vitesse"};
-            for(int j=0;j<4;j++)s+="\n"+names[j]+((st.getActions()&flags[j])!=0?"   oui":"   non");
-        }
-        diagnosis.setText(s);
-    }
-    Runnable monitor=new Runnable(){public void run(){update();handler.postDelayed(this,1200);}};
-    protected void onResume(){super.onResume();monitor.run();}
-    protected void onPause(){handler.removeCallbacks(monitor);if(video!=null)video.pause();super.onPause();}
+    protected void onResume(){super.onResume();pulseNow();}
+    protected void onPause(){handler.removeCallbacks(pulse);if(video!=null)video.pause();super.onPause();}
     protected void onDestroy(){if(video!=null){video.stopPlayback();player=null;}super.onDestroy();}
     void pick(int code){
         requestId=id;savedY=scroll.getScrollY();
@@ -161,7 +177,7 @@ public class Main extends Activity {
         }).start();
     }
     void watch(Uri uri){
-        root.removeAllViews();diagnosis=null;video=new VideoView(this);
+        root.removeAllViews();counter=null;video=new VideoView(this);
         root.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
         android.widget.MediaController bar=new android.widget.MediaController(this);
         video.setMediaController(bar);bar.setAnchorView(video);
