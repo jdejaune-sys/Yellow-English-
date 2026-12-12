@@ -1,6 +1,14 @@
-# Yellow English 0.2
+# Yellow English 0.3
 
-Application Android 10+ sans autorisation déclarée. La version 0.2 retire le service d’accès aux notifications et la superposition de la version 0.1. Elle ne pilote aucune autre application et ne capture aucun flux.
+Android 10+. Le panneau flottant est facultatif. Il utilise un service de premier plan démarré manuellement et le droit d’affichage par-dessus les autres applications. Aucun accès aux notifications des autres applications, à leur audio ou à leur image.
+
+## Tester la superposition
+
+Sélectionner un service et toucher « Tester la bulle ». Dans les paramètres Android, autoriser Yellow English à apparaître par-dessus les autres applications, puis revenir. Si nécessaire, toucher à nouveau le bouton. Le bouton jaune YE se déplace en le faisant glisser. Un appui ouvre le panneau. Le bouton × arrête la bulle. On peut aussi la fermer depuis Yellow English.
+
+« Bulle YE + Netflix » (ou autre service) lance le panneau puis le lecteur. Si le test est concluant mais que le panneau disparaît uniquement dans le lecteur, celui-ci peut masquer la superposition. Le panneau peut rester visible sur les autres écrans, penser à le fermer après la séance.
+
+Les boutons Départ, Pause et ±1 ou ±5 secondes modifient seulement le chrono. Anglais et Français révèlent les textes importés pendant sept secondes. Le lecteur local conserve les commandes de lecture et les boucles.
 
 ## Netflix, Prime Video et YouTube
 

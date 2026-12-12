@@ -22,7 +22,7 @@ public class Main extends Activity {
     VideoView video;
     String[] apps={"com.netflix.mediaclient","com.amazon.avod.thirdpartyclient","com.google.android.youtube"};
     String[] names={"Netflix","Prime Video","YouTube"};
-    Timeline[] timers={new Timeline(),new Timeline(),new Timeline()};
+    static Timeline[] timers={new Timeline(),new Timeline(),new Timeline()};
     TextView counter,answer;
     Runnable pulse=new Runnable(){
         public void run(){
@@ -67,13 +67,32 @@ public class Main extends Activity {
         }
         btn(show,"Masquer",()->answer.setText(""));
         answer=label(c,"",17,WHITE);
-        gold(btn(c,"Ouvrir "+names[id],()->{
-            Intent i=getPackageManager().getLaunchIntentForPackage(apps[id]);
-            if(i==null){toast("Ouvre "+names[id]+" manuellement");return;}
-            try{startActivity(i);}catch(Exception e){toast("Application indisponible");}
-        }));
+        gold(btn(c,"Bulle YE  +  "+names[id],()->bubble(true)));
+        LinearLayout tools=row(c);
+        btn(tools,"Tester la bulle",()->bubble(false));
+        btn(tools,"Fermer la bulle",()->stopService(new Intent(this,Bubble.class)));
+        label(c,"Autorise Yellow English à apparaître par-dessus les autres applis. Touche YE pour déplier, fais glisser pour déplacer. Certains lecteurs peuvent masquer la bulle.",14,MUTED);
         label(c,"Importe les textes ci-dessous. Saisis le temps écoulé dans l’épisode puis touche Caler. Le chrono est indépendant du lecteur. Après une pause ou une publicité, recale-le. Ces boutons ne pilotent pas la vidéo.",14,MUTED);
         pulseNow();
+    }
+    int pending=-1;
+    void bubble(boolean launch){
+        if(!android.provider.Settings.canDrawOverlays(this)){
+            pending=launch?1:0;
+            try{
+                toast("Sélectionne Yellow English puis autorise la superposition et reviens ici.");
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));
+            }catch(Exception e){pending=-1;toast("Active la superposition dans les accès spéciaux Android.");}
+            return;
+        }
+        try{
+            startForegroundService(new Intent(this,Bubble.class).putExtra("id",id).putExtra("name",names[id]));
+        }catch(Exception e){toast("Démarrage de la bulle refusé.");return;}
+        if(launch){
+            Intent target=getPackageManager().getLaunchIntentForPackage(apps[id]);
+            if(target==null){toast("Ouvre "+names[id]+" manuellement.");return;}
+            try{startActivity(target);}catch(Exception e){toast("Application indisponible");}
+        }
     }
     void pulseNow(){handler.removeCallbacks(pulse);pulse.run();}
     FrameLayout root;
@@ -123,7 +142,7 @@ public class Main extends Activity {
         if(video!=null){video.stopPlayback();video=null;player=null;}
         root.removeAllViews();scroll=new ScrollView(this);root.addView(scroll);
         LinearLayout p=column(scroll);pad(p,15);
-        label(p,"Y E    /    LAB     0.2",12,GOLD);
+        label(p,"Y E    /    LAB     0.3",12,GOLD);
         label(p,"Yellow English",31,WHITE).setTypeface(null,1);
         label(p,"Écoute en VO. Affiche le texte quand tu en as besoin.",15,MUTED);
         LinearLayout a=row(p);
@@ -131,6 +150,7 @@ public class Main extends Activity {
             int n=i;
             TextView t=btn(a,i==3?"Local":names[i],()->{
 
+                if(id!=n)stopService(new Intent(this,Bubble.class));
                 id=n;getPreferences(0).edit().putInt("id",n).apply();savedY=0;home();
             });
             t.setTextSize(13);((LinearLayout.LayoutParams)t.getLayoutParams()).width=0;
@@ -144,7 +164,7 @@ public class Main extends Activity {
             int k=j;Track tr=tracks[id][j];
             btn(e,(j==0?"Anglais":"Français")+(tr==null?"   +   Importer":"   •   "+tr.cues.size()+" lignes   /   Remplacer"),()->pick(k+1));
         }
-        btn(e,"Effacer les textes et le décalage",()->{tracks[id]=new Track[2];offset[id]=0;if(id<3)timers[id]=new Timeline();home();});
+        btn(e,"Effacer les textes et le décalage",()->{tracks[id]=new Track[2];offset[id]=0;if(id<3){stopService(new Intent(this,Bubble.class));timers[id]=new Timeline();}home();});
         label(e,"Les textes restent en mémoire jusqu’à leur suppression ou l’arrêt du processus. Remplace-les quand tu changes d’épisode.",13,MUTED);
         if(id==3){
             LinearLayout d=card(p,"02   Vidéo sur le téléphone");
@@ -153,7 +173,12 @@ public class Main extends Activity {
         }
         scroll.post(()->scroll.scrollTo(0,savedY));
     }
-    protected void onResume(){super.onResume();pulseNow();}
+    protected void onResume(){super.onResume();pulseNow();
+        if(pending>=0){
+            int mode=pending;pending=-1;
+            if(android.provider.Settings.canDrawOverlays(this))bubble(mode==1);
+            else toast("Superposition non autorisée. Réessaie après activation.");
+        }}
     protected void onPause(){handler.removeCallbacks(pulse);if(video!=null)video.pause();super.onPause();}
     protected void onDestroy(){if(video!=null){video.stopPlayback();player=null;}super.onDestroy();}
     void pick(int code){

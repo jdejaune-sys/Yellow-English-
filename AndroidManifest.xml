@@ -1,9 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.jdejaune.yellowenglish" android:versionCode="2" android:versionName="0.2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.jdejaune.yellowenglish" android:versionCode="3" android:versionName="0.3.0">
  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+ <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
  <queries><package android:name="com.netflix.mediaclient"/><package android:name="com.amazon.avod.thirdpartyclient"/><package android:name="com.google.android.youtube"/></queries>
  <application android:allowBackup="false" android:label="Yellow English" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar">
  <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
  <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
  </activity>
+ <service android:name=".Bubble" android:exported="false" android:foregroundServiceType="specialUse" android:stopWithTask="true">
+ <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started floating subtitle study panel and manual clock during video playback"/>
+ </service>
  </application>
 </manifest>
